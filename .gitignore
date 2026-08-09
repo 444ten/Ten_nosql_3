@@ -1,0 +1,10 @@
+ml-1m/
+ml-1m.zip
+import/*.csv
+*.dat
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.zip
+.DS_Store
