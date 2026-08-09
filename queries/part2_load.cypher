@@ -50,7 +50,29 @@ YIELD batches, total, timeTaken, committedOperations, failedOperations
 RETURN batches, total, timeTaken, committedOperations, failedOperations;
 
 
-// --- 6. Перевірка результату ---
+// --- 6. Індекс за назвою фільму (для інтерактивних запитів) ---
+CREATE INDEX movie_title_idx IF NOT EXISTS FOR (m:Movie) ON (m.title);
+
+
+// --- 7. Демонстрація ефекту індексу: DROP -> PROFILE -> CREATE -> PROFILE ---
+DROP INDEX movie_title_idx IF EXISTS;
+
+PROFILE
+MATCH (m:Movie {title: 'American Beauty (1999)'})
+RETURN m.movieId, m.year;
+
+CREATE INDEX movie_title_idx IF NOT EXISTS FOR (m:Movie) ON (m.title);
+
+// CREATE INDEX асинхронний — без очікування наступний PROFILE
+// ще не побачить індекс і покаже той самий NodeByLabelScan
+CALL db.awaitIndexes(300);
+
+PROFILE
+MATCH (m:Movie {title: 'American Beauty (1999)'})
+RETURN m.movieId, m.year;
+
+
+// --- 8. Перевірка результату ---
 MATCH (u:User)  RETURN count(u) AS users;
 MATCH (m:Movie) RETURN count(m) AS movies;
 MATCH (g:Genre) RETURN count(g) AS genres;
